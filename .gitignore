@@ -1,6 +1,8 @@
 .venv/
 venv/
 venv*/
+*.joblib
+*.pkl
 __pycache__/
 .pytest_cache/
 .mypy_cache/
@@ -27,3 +29,20 @@ credentials.json
 service-account*.json
 node_modules/
 .railway/
+
+# ==========================================
+# UNIVERSAL SECURITY & SECRET PROTECTION
+# ==========================================
+.env*
+!.env.example
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+*secret*
+*credential*
+service-account*.json
+service_account*.json
+.antigravity/secrets*
+.antigravity/logs*
+.antigravity/*.json

@@ -115,7 +115,7 @@ class TestClassifier:
             clf.predict("test")
 
     def test_save_and_load(self, trained_clf, tmp_path):
-        p = tmp_path / "test_model.joblib"
+        p = tmp_path / "test_model.skops"
         trained_clf.save(p)
         loaded = CustomerInquiryClassifier.load(p)
         r1 = trained_clf.predict("I need a refund")

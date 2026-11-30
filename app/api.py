@@ -12,6 +12,22 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class APISettings(BaseSettings):
+    allowed_origins: str | list[str] = "http://localhost:3000,http://127.0.0.1:3000"
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    @property
+    def cors_origins(self) -> list[str]:
+        if isinstance(self.allowed_origins, list):
+            return self.allowed_origins
+        return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
 
 from app.classifier import (
     CustomerInquiryClassifier,
@@ -298,11 +314,20 @@ def create_app() -> FastAPI:
         version="4.0.0",
         lifespan=lifespan,
     )
+    api_settings = APISettings()
+    origins = api_settings.cors_origins
+    is_prod_origins = bool(
+        origins
+        and "*" not in origins
+        and not any("localhost" in o or "127.0.0.1" in o for o in origins)
+    )
+
     api_app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_origins=origins,
+        allow_credentials=is_prod_origins,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
     )
     api_app.middleware("http")(count_requests)
     api_app.include_router(router, prefix="/api")

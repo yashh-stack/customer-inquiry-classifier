@@ -12,7 +12,6 @@ import random
 import logging
 import numpy as np
 import pandas as pd
-import joblib
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Optional
@@ -81,7 +80,7 @@ ROUTE_MAPPING = {
 CAT2ID = {c: i for i, c in enumerate(CATEGORIES)}
 ID2CAT = {v: k for k, v in CAT2ID.items()}
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-MODEL_PATH = PROJECT_ROOT / "models/classifier_v2.joblib"
+MODEL_PATH = PROJECT_ROOT / "models/classifier_v2.skops"
 
 
 @dataclass
@@ -528,15 +527,23 @@ class CustomerInquiryClassifier:
 
     def save(self, path: Path = MODEL_PATH):
         path.parent.mkdir(parents=True, exist_ok=True)
-        joblib.dump({"pipeline": self.pipeline, "metrics": self.train_metrics}, path, compress=3)
-        logger.info("Model saved → %s", path)
+        import skops.io as sio
+        sio.dump({"pipeline": self.pipeline, "metrics": self.train_metrics}, path)
+        logger.info("Model saved securely → %s", path)
 
     @classmethod
     def load(cls, path: Path = MODEL_PATH) -> "CustomerInquiryClassifier":
-        data = joblib.load(path)
+        import skops.io as sio
+        target_path = Path(path)
+        if target_path.suffix == ".joblib" and not target_path.exists():
+            skops_path = target_path.with_suffix(".skops")
+            if skops_path.exists():
+                target_path = skops_path
+        untrusted = sio.get_untrusted_types(file=target_path)
+        data = sio.load(target_path, trusted=untrusted)
         obj = cls()
         obj.pipeline = data["pipeline"]
         obj.train_metrics = data["metrics"]
         obj.is_trained = True
-        logger.info("Model loaded ← %s", path)
+        logger.info("Model loaded securely ← %s", target_path)
         return obj
