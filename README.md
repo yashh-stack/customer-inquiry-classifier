@@ -1,6 +1,6 @@
 # Customer Inquiry Classifier
 
-[![CI](https://github.com/Yashsh101/customer-inquiry-classifier/actions/workflows/ci.yml/badge.svg)](https://github.com/Yashsh101/customer-inquiry-classifier/actions/workflows/ci.yml)
+[![CI](https://github.com/yashh-stack/customer-inquiry-classifier/actions/workflows/ci.yml/badge.svg)](https://github.com/yashh-stack/customer-inquiry-classifier/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 A FastAPI service for first-pass customer-support routing. It predicts one of seven inquiry categories, returns calibrated probabilities and keyword-style evidence, and sends low-confidence cases to a human-review queue.
@@ -43,7 +43,7 @@ See [`MODEL_CARD.md`](MODEL_CARD.md) and [`DATASET_CARD.md`](DATASET_CARD.md).
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/Yashsh101/customer-inquiry-classifier.git
+git clone https://github.com/yashh-stack/customer-inquiry-classifier.git
 cd customer-inquiry-classifier
 python3 -m venv .venv
 . .venv/bin/activate          # Windows: .venv\\Scripts\\Activate.ps1
